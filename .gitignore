@@ -1,0 +1,49 @@
+# Python / uv
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+ChessRobot/.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Fairino SDK build artifacts
+middleware/fairino/build/
+
+# Runtime data, recordings & test videos
+ChessRobot/data/
+*.mp4
+*.avi
+*.mkv
+*.mov
+
+# Logs
+logs/
+*.log
+
+# Environment & secrets
+.env
+.env.*
+
+# Editor & local agent tooling
+.vscode/
+.idea/
+.agents/
+*.swp
+*.swo
+*~
+
+# OS metadata
+.DS_Store
+._*
+Thumbs.db
+Desktop.ini

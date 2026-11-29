@@ -1,0 +1,22 @@
+cobot_parameters:
+  gripper_id: 1
+  gripper_max_time: 30000
+  gripper_block: true
+  tool_id: 1
+  user_id: 1
+  velocity: 100.0
+  blend_radius: 0.0
+
+# JSON-lines TCP server consumed by ChessRobot/network/middleware_client.py
+server:
+  host: "127.0.0.1"
+  port: 8080
+
+robot:
+  ip: "192.168.58.2"
+  speed: 40
+
+# false -> drive the real FR5. true -> log only (safe for laptop demos).
+dry_run: false
+# Castle coordinates are experimental; enable explicitly.
+allow_castle: false

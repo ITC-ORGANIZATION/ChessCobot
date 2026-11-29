@@ -1,0 +1,2 @@
+# Track YOLO model weights via Git LFS
+ChessRobot/models/*.pt filter=lfs diff=lfs merge=lfs -text

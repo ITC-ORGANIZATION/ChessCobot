@@ -1,0 +1,143 @@
+models:
+  corners:
+    path: "models/corners.pt"
+    confidence_threshold: 0.5
+  pieces:
+    path: "models/pieces.pt"
+    confidence_threshold: 0.5
+  hand:
+    path: "models/hand.pt"
+    confidence_threshold: 0.5
+
+resources:
+  board_images: "resources"
+  piece_images: "resources/pieces"
+  sample_data: "resources/ChessRender360/rgb"
+
+processing:
+  output_size: [640, 640]
+  edge_threshold: 20
+
+data:
+  input: "data/input"
+  output: "data/output"
+  annotations: "data/annotations"
+
+fen_mapping:
+  white_king: "K"
+  white_queen: "Q"
+  white_rook: "R"
+  white_bishop: "B"
+  white_knight: "N"
+  white_pawn: "P"
+  black_king: "k"
+  black_queen: "q"
+  black_rook: "r"
+  black_bishop: "b"
+  black_knight: "n"
+  black_pawn: "p"
+
+visualization:
+  grid_color: [0, 255, 255]
+  grid_thickness: 3
+  bbox_thickness: 4
+
+# ---------------------------------------------------------------------------
+# Kiosk runtime
+# ---------------------------------------------------------------------------
+camera:
+  # "auto" -> CAP_DSHOW on Windows, CAP_V4L2 on Linux. Other values:
+  # dshow / msmf / v4l2 / any.
+  backend: "auto"
+  # OpenCV device index per platform. The kiosk can also switch at runtime
+  # through PUT /api/v1/cameras/current (index được lưu lại vào file này).
+  index_windows: 0
+  index_linux: 0
+  # Số index tối đa sẽ dò khi liệt kê camera (0..probe_max_index-1).
+  probe_max_index: 5
+  # Giới hạn thời gian (ms) để tránh treo khi camera lỗi/rút cáp.
+  # open_timeout_ms: mở 1 camera (live / switch).
+  # read_timeout_ms: đọc 1 frame khi probe (chỉ backend hỗ trợ, vd MSMF).
+  # probe_timeout_ms: tối đa cho 1 index khi liệt kê (dò song song).
+  # probe_total_timeout_ms: tối đa cho cả lần liệt kê (chạy nền, không chặn UI).
+  open_timeout_ms: 12000
+  read_timeout_ms: 1500
+  probe_timeout_ms: 8000
+  probe_total_timeout_ms: 10000
+  # Native resolution requested from the USB camera (720p@30 nhẹ & ổn định hơn 1080p).
+  native:
+    width: 1280
+    height: 720
+  # Resolution the vision pipeline actually consumes.
+  ai:
+    width: 640
+    height: 480
+  fps: 30
+  # MJPG is required to get smooth 30fps over USB 2.0 on most webcams.
+  fourcc: "MJPG"
+  # Width & JPEG quality used for the MJPEG stream (nhẹ băng thông, mượt 30fps).
+  stream_width: 640
+  stream_quality: 70
+  # Rotate the raw view so the player sees the board upright.
+  rotate: 180
+
+engine:
+  path_windows: "D:\\Workspaces\\chess - Copy\\stockfish\\stockfish-windows-x86-64-avx2.exe"
+  path_linux: "/usr/local/bin/stockfish"
+  think_ms: 2000
+  skill: 20
+
+server:
+  host: "0.0.0.0"
+  port: 8000
+
+recording:
+  enabled: false
+  output_dir: "data/recordings"
+  width: 1920
+  height: 1080
+  fps: 15
+  codec: "mp4v"
+  dump_frames: false
+  dump_interval: 1
+  queue_size: 8
+
+middleware:
+  host: "127.0.0.1"
+  port: 8080
+
+calibration:
+  # 0 = wait forever (kiosk flow). Positive = abort after N seconds.
+  timeout_s: 0
+
+game:
+  # Middleware said "done" but vision has not confirmed the move after this long
+  # => VISION_UNSTABLE error instead of waiting forever. (0 = chờ không giới hạn)
+  confirm_timeout_s: 30
+
+vision:
+  # Model chỉ chạy khi cần: 0 ở Home, tối đa 4 Hz khi tới lượt người, tạm dừng
+  # khi robot đang nghĩ/đang di chuyển.
+  detect_interval_ms: 250
+  # Dò 4 góc trong lúc hiệu chuẩn (không chạy mỗi frame).
+  calibration_interval_ms: 400
+  # FPS của preview camera ngoài game (chạy base camera, không model).
+  idle_fps: 30
+  # Chỉ chạy model khi ảnh thay đổi (mean abs diff trên ảnh xám 0..255).
+  # Bàn cờ đứng yên => gần như không tốn GPU.
+  motion_threshold: 2.0
+  # Dù ảnh không đổi vẫn chạy lại mỗi N giây để bắt thay đổi từ từ.
+  heartbeat_s: 2.0
+  # Số frame liên tiếp thấy cùng 1 nước đi của người chơi trước khi chốt
+  # (tránh chốt nhầm khi tay đang di chuyển quân qua ô trung gian).
+  human_confirm_frames: 2
+  # Nếu có nhiều hơn N quân bị Missing cùng lúc (tay/cánh tay đang che bàn cờ),
+  # bỏ qua frame đó thay vì chốt nước đi.
+  max_missing_for_move: 2
+
+debug:
+  # Cửa sổ OpenCV chỉ dành cho dev; kiosk dùng web UI.
+  show_windows: false
+
+# true -> never talk to the real FR5 (useful on a laptop).
+dry_run: false

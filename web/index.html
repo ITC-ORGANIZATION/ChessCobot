@@ -1,0 +1,657 @@
+<!doctype html>
+<html lang="vi" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chess Cobot — FR5</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app" id="app" data-screen="home">
+
+  <header class="topbar" id="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 20H6l1-3h10l1 3Z"/><path d="M8 17c.5-3 2-5.5 2-7.5 0-1-.5-1.8-1.5-2L7 8.5 5.5 7l2-3.5C9 2.5 11.5 2 14 3c2.5 1 4 3.5 4 7 0 2.5-1 4.5-1.5 7"/><circle cx="11.5" cy="6.5" r="0.8" fill="currentColor" stroke="none"/></svg>
+      </span>
+      <span class="brand-name">CHESS COBOT</span>
+      <span class="brand-tag">FR5</span>
+    </div>
+
+    <div class="match" id="matchContext">Sẵn sàng</div>
+
+    <div class="top-actions">
+      <div class="status-pills" id="topStatusPills" aria-label="Trạng thái hệ thống">
+        <span class="status-pill" id="pillCamera" title="Trạng thái Camera">
+          <span class="dot" id="pillCameraDot"></span>
+          <span class="pill-k">CAM</span>
+          <span class="pill-v" id="pillCameraText">Tắt</span>
+        </span>
+        <span class="status-pill" id="pillRobot" title="Trạng thái tay máy FR5">
+          <span class="dot" id="pillRobotDot"></span>
+          <span class="pill-k">FR5</span>
+          <span class="pill-v" id="pillRobotText">Đang nối</span>
+        </span>
+        <span class="status-pill" id="pillEngine" title="Trạng thái Stockfish">
+          <span class="dot" id="pillEngineDot"></span>
+          <span class="pill-k">SF20</span>
+          <span class="pill-v" id="pillEngineText">OK</span>
+        </span>
+      </div>
+
+      <span class="top-sep" aria-hidden="true"></span>
+
+      <button class="icon-btn" id="btnSettings" aria-label="Cài đặt" title="Cài đặt">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+      </button>
+
+      <button class="icon-btn" id="btnPause" aria-label="Tạm dừng" title="Tạm dừng (Space)" hidden>
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6.5" y="5" width="3.5" height="14" rx="1"/><rect x="14" y="5" width="3.5" height="14" rx="1"/></svg>
+      </button>
+
+      <span class="top-sep top-sep-danger" id="estopSep" aria-hidden="true" hidden></span>
+
+      <button class="btn btn-estop" id="btnEstop" title="Dừng khẩn cấp tay máy FR5" hidden>
+        <svg viewBox="0 0 16 16" fill="currentColor" width="12" height="12" aria-hidden="true"><rect x="2" y="2" width="12" height="12" rx="1.5"/></svg>
+        <span>DỪNG KHẨN</span>
+      </button>
+
+      <button class="icon-btn" id="btnPower" aria-label="Thoát game" title="Thoát ứng dụng">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 3v8"/><path d="M6.6 6.6a8 8 0 1 0 10.8 0"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="main" id="main">
+
+    <!-- H0: Home Screen -->
+    <section class="screen screen-home active" id="screen-home">
+      <div class="home">
+        <div class="home-left">
+          <div class="home-badges">
+            <span class="home-brand-pill">FAIRINO FR5 · VISION CONSOLE</span>
+            <span class="spec-badge" title="Mức độ khó của động cơ cờ">Stockfish Lv.20 · Khó</span>
+          </div>
+
+          <h1>Đấu cờ với<br>tay máy FR5</h1>
+          <p class="home-sub">Đi quân trực tiếp trên bàn cờ thật hoặc chạm quân Trắng trên màn hình. Thị giác máy tính nhận diện nước đi và FR5 đáp trả tự động.</p>
+
+          <div class="offline-banner" id="homeOfflineBanner" role="alert" hidden>
+            <div class="offline-banner-text">
+              <strong>Mất kết nối máy chủ điều khiển</strong>
+              <span>Kiểm tra tiến trình <code>chessrobotAI.py</code> rồi thử lại.</span>
+            </div>
+            <button class="btn btn-secondary small" id="btnReconnect" type="button">Thử lại</button>
+          </div>
+
+          <button class="btn btn-primary btn-xl" id="btnStart" type="button">
+            <span>BẮT ĐẦU VÁN MỚI</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+          </button>
+
+          <div class="home-actions-sub">
+            <button class="btn btn-secondary" id="btnScanBoard" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="16" height="16" aria-hidden="true"><path d="M4 7V5a1 1 0 0 1 1-1h2"/><path d="M17 4h2a1 1 0 0 1 1 1v2"/><path d="M20 17v2a1 1 0 0 1-1 1h-2"/><path d="M7 20H5a1 1 0 0 1-1-1v-2"/><rect x="8" y="8" width="8" height="8" rx="1"/></svg>
+              <span>QUÉT THẾ CỜ</span>
+            </button>
+            <button class="btn btn-secondary" id="btnResumeSaved" type="button" hidden>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="16" height="16" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+              <span id="btnResumeSavedText">TIẾP TỤC VÁN TRƯỚC</span>
+            </button>
+          </div>
+
+          <div class="home-steps">
+            <div class="home-step"><span>01</span><span>Đặt bàn cờ gọn đủ 4 góc trong khung hình camera</span></div>
+            <div class="home-step"><span>02</span><span>Đi quân Trắng khi màn hình báo <strong>Lượt của bạn</strong></span></div>
+            <div class="home-step"><span>03</span><span>Giữ tay ngoài bàn cờ khi FR5 gắp và đi quân Đen</span></div>
+          </div>
+        </div>
+
+        <div class="home-right" id="homeRight">
+          <section class="camera-card" id="cameraCard">
+            <div class="camera-head">
+              <div class="camera-head-info">
+                <div class="eyebrow">CAMERA GIÁM SÁT TRỰC TIẾP</div>
+                <div class="camera-title" data-camera-name>Chưa bật camera</div>
+              </div>
+              <div class="camera-controls">
+                <select class="select" data-camera-select aria-label="Chọn camera"><option value="">Đang tìm camera…</option></select>
+                <button class="chip-btn" id="btnCameraView" type="button">Xem AI</button>
+                <button class="chip-btn" id="btnCameraPower" type="button" title="Tạm dừng camera">Tạm dừng</button>
+                <button class="icon-btn" id="btnCameraRefresh" aria-label="Làm mới danh sách camera" title="Làm mới danh sách camera">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="camera-stage">
+              <video class="camera-video" playsinline muted></video>
+              <img class="camera-video camera-img" alt="Luồng camera trực tiếp" hidden>
+              <div class="camera-empty" data-camera-empty>
+                <div class="camera-empty-art" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" width="32" height="32"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3Z"/><circle cx="12" cy="13" r="3"/></svg>
+                </div>
+                <p>Bật camera để kiểm tra góc nhìn và căn chỉnh 4 góc bàn cờ</p>
+                <button class="btn btn-primary small" data-camera-on type="button">BẬT CAMERA</button>
+              </div>
+            </div>
+
+            <div class="camera-foot">
+              <span><span class="dot" data-camera-dot></span> <span data-camera-state>Chưa bật</span></span>
+              <span data-camera-fps></span>
+            </div>
+          </section>
+
+          <div class="home-status">
+            <div class="status-card">
+              <span class="k">Tay máy FR5</span>
+              <span class="v"><span class="dot" id="homeRobotDot"></span> <span id="homeRobotText">Đang kết nối…</span></span>
+            </div>
+            <div class="status-card">
+              <span class="k">Động cơ cờ</span>
+              <span class="v"><span class="dot" id="homeEngineDot"></span> <span id="homeEngineText">Stockfish · 2 s</span></span>
+            </div>
+            <div class="status-card">
+              <span class="k">Ván gần nhất</span>
+              <span class="v" id="lastResult">—</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- C1: Calibrating Screen -->
+    <section class="screen screen-calibrating" id="screen-calibrating">
+      <div class="calib">
+        <div class="cam-mock" aria-label="Ảnh camera hiệu chuẩn">
+          <video class="camera-video" playsinline muted></video>
+          <img class="camera-video camera-img" alt="Luồng camera hiệu chuẩn" hidden>
+          <div class="camera-empty" data-camera-empty>
+            <div class="camera-empty-art" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" width="32" height="32"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3Z"/><circle cx="12" cy="13" r="3"/></svg>
+            </div>
+            <p>Bật camera để xem khung hình hiệu chuẩn</p>
+            <button class="btn btn-secondary small" data-camera-on type="button">BẬT CAMERA</button>
+          </div>
+        </div>
+        <div class="calib-info">
+          <div class="eyebrow">HIỆU CHUẨN THỊ GIÁC</div>
+          <h1>ĐANG NHẬN DIỆN BÀN CỜ</h1>
+          <div class="calib-pulse" aria-hidden="true">
+            <span class="calib-spinner"></span>
+            <span class="calib-pulse-label">Đang quét 4 góc khung bàn cờ…</span>
+          </div>
+          <div class="corner-dots" id="cornerDots" aria-hidden="true">
+            <span></span><span></span><span></span><span></span>
+          </div>
+          <p id="calibText">Đặt bàn cờ gọn sao cho thấy đủ 4 góc trong khung hình camera.</p>
+          <p class="muted">Đủ ánh sáng · không có tay hoặc vật cản · camera cố định</p>
+          <button class="btn btn-secondary" id="btnCalibCancel" type="button">HỦY HIỆU CHUẨN</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- P1/P2: Play Screen -->
+    <section class="screen screen-play" id="screen-play">
+      <div class="play-layout">
+        <div class="board-wrap" id="boardWrap" data-turn="human">
+          <span class="tc tc-tl" aria-hidden="true"></span>
+          <span class="tc tc-tr" aria-hidden="true"></span>
+          <span class="tc tc-bl" aria-hidden="true"></span>
+          <span class="tc tc-br" aria-hidden="true"></span>
+
+          <div class="board-shell">
+            <div class="coord-rail coord-ranks" id="boardRanks" aria-hidden="true">
+              <span>8</span><span>7</span><span>6</span><span>5</span><span>4</span><span>3</span><span>2</span><span>1</span>
+            </div>
+            <div class="board-stage-inner">
+              <div class="board" id="board" role="grid" aria-label="Bàn cờ 8×8"></div>
+              <svg class="board-arrow-layer" id="boardArrowLayer" viewBox="0 0 800 800" aria-hidden="true"></svg>
+            </div>
+            <span class="coord-corner" aria-hidden="true"></span>
+            <div class="coord-rail coord-files" id="boardFiles" aria-hidden="true">
+              <span>a</span><span>b</span><span>c</span><span>d</span><span>e</span><span>f</span><span>g</span><span>h</span>
+            </div>
+          </div>
+        </div>
+
+        <aside class="panel" id="playPanel">
+          <!-- Fixed-height Turn & Safety Banner (Zero CLS) -->
+          <div class="turn-banner turn-card" id="turnBanner" data-state="human" data-turn="human" aria-live="polite">
+            <div class="turn-banner-top">
+              <div class="turn-title-group">
+                <span class="turn-pulse-dot" aria-hidden="true"></span>
+                <span class="turn-label" id="turnLabel">LƯỢT CỦA BẠN</span>
+              </div>
+              <span class="turn-badge" id="turnStateBadge">TRẮNG</span>
+            </div>
+
+            <div class="turn-sub" id="turnSub">Đi trên bàn cờ hoặc bấm quân Trắng để FR5 đi hộ</div>
+
+            <div class="turn-banner-footer">
+              <div class="players" id="playersRow">
+                <div class="player"><span class="pname">Bạn</span><span class="pcolor">Trắng</span></div>
+                <div class="player"><span class="pname">FR5</span><span class="pcolor">Đen</span></div>
+              </div>
+
+              <div class="pending" id="pendingBlock" hidden>
+                <div class="pending-head">
+                  <span class="pending-label">KHÔNG CHẠM BÀN CỜ</span>
+                  <span class="pending-move" id="pendingMove">e7 → e5</span>
+                </div>
+                <div class="progress"><span id="pendingBar"></span></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Compact Collapsible/Expandable Camera PiP -->
+          <section class="panel-camera" id="panelCamera" data-pip="compact">
+            <div class="panel-camera-head">
+              <div class="panel-camera-title">
+                <span class="eyebrow">CAMERA</span>
+                <span class="camera-inline"><span class="dot" data-camera-dot></span> <span data-camera-state>Chưa bật</span></span>
+              </div>
+              <button class="pip-toggle" id="btnPipToggle" type="button" aria-expanded="false" title="Mở rộng / thu gọn khung camera">Phóng to</button>
+            </div>
+            <div class="camera-stage small" id="panelCameraStage">
+              <video class="camera-video" playsinline muted></video>
+              <img class="camera-video camera-img" alt="Luồng camera trong ván" hidden>
+              <div class="camera-empty" data-camera-empty>
+                <button class="btn btn-secondary small" data-camera-on type="button">BẬT CAMERA</button>
+              </div>
+            </div>
+          </section>
+
+          <div class="best-move" id="bestMoveBlock" hidden>
+            <div class="best-move-label">Gợi ý Stockfish (Trắng)</div>
+            <div class="best-move-val" id="bestMoveVal">—</div>
+          </div>
+
+          <section class="panel-section" id="moveListSection">
+            <div class="panel-section-head">
+              <h2>NƯỚC ĐI</h2>
+              <span class="move-count" id="moveCount">0 nước</span>
+            </div>
+            <div class="move-list" id="moveList"></div>
+          </section>
+
+          <section class="panel-section" id="capturedSection">
+            <h2>QUÂN ĐÃ ĂN</h2>
+            <div class="captured">
+              <span class="cap-who">Bạn</span>
+              <span class="glyphs" id="capturedHuman"></span>
+            </div>
+            <div class="captured">
+              <span class="cap-who">FR5</span>
+              <span class="glyphs" id="capturedRobot"></span>
+            </div>
+          </section>
+
+          <button class="btn panel-resign" id="btnResign" type="button" title="Kết thúc ván và tính là bạn thua">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M5 21V4"/><path d="M5 5h11l-1.6 3.5L16 12H5"/></svg>
+            <span>Đầu hàng</span>
+          </button>
+        </aside>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- Settings Drawer -->
+<div class="scrim" id="drawerScrim"></div>
+<aside class="drawer" id="settingsDrawer" role="dialog" aria-modal="true" aria-label="Cài đặt hệ thống" aria-hidden="true">
+  <div class="drawer-head">
+    <h2>Cài đặt</h2>
+    <button class="icon-btn" id="btnCloseDrawer" aria-label="Đóng cài đặt" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+    </button>
+  </div>
+
+  <div class="drawer-tabs" role="tablist">
+    <button class="active" data-drawer="settings" role="tab" aria-selected="true" type="button">Cài đặt</button>
+    <button data-drawer="device" role="tab" aria-selected="false" type="button">Thiết bị</button>
+    <button data-drawer="howto" role="tab" aria-selected="false" type="button">Hướng dẫn</button>
+  </div>
+
+  <div class="drawer-body">
+    <div class="drawer-pane active" data-drawer-pane="settings" role="tabpanel">
+      <div class="setting-row">
+        <div>
+          <div class="label">Độ khó</div>
+          <div class="hint">Cấu hình cố định · Stockfish Lv.20</div>
+        </div>
+        <div class="segmented" data-setting="difficulty">
+          <button data-value="hard" class="active" type="button">Khó</button>
+        </div>
+      </div>
+
+      <div class="setting-row">
+        <div>
+          <div class="label">Giao diện</div>
+          <div class="hint">Tối (mặc định) hoặc sáng</div>
+        </div>
+        <div class="segmented" data-setting="theme">
+          <button data-value="dark" class="active" type="button">Tối</button>
+          <button data-value="light" type="button">Sáng</button>
+        </div>
+      </div>
+
+      <div class="setting-row">
+        <div>
+          <div class="label">Gợi ý ô hợp lệ</div>
+          <div class="hint">Chạm vào quân Trắng để xem các ô có thể đi</div>
+        </div>
+        <button class="switch" role="switch" aria-checked="false" data-toggle="hints" type="button"><span class="knob"></span></button>
+      </div>
+
+      <div class="setting-row">
+        <div>
+          <div class="label">Gợi ý nước tốt nhất (Trắng)</div>
+          <div class="hint">Stockfish đề xuất nước mạnh nhất cho quân Trắng</div>
+        </div>
+        <button class="switch" role="switch" aria-checked="false" data-toggle="bestMove" type="button"><span class="knob"></span></button>
+      </div>
+
+      <div class="setting-row">
+        <div>
+          <div class="label">Hiện danh sách nước</div>
+          <div class="hint">Hiển thị lịch sử nước đi ở bảng bên phải</div>
+        </div>
+        <button class="switch" role="switch" aria-checked="true" data-toggle="moveList" type="button"><span class="knob"></span></button>
+      </div>
+
+      <div class="setting-row">
+        <div>
+          <div class="label">Hỏi lại khi đầu hàng</div>
+          <div class="hint">Xác nhận trước khi kết thúc ván</div>
+        </div>
+        <button class="switch" role="switch" aria-checked="true" data-toggle="confirmResign" type="button"><span class="knob"></span></button>
+      </div>
+    </div>
+
+    <div class="drawer-pane" data-drawer-pane="device" role="tabpanel">
+      <div class="setting-row">
+        <div>
+          <div class="label">Nguồn hình</div>
+          <div class="hint">Luồng MJPEG từ server hoặc Webcam trình duyệt</div>
+        </div>
+        <div class="segmented" data-setting="cameraSource">
+          <button data-value="mjpeg" class="active" type="button">MJPEG</button>
+          <button data-value="webcam" type="button">Webcam</button>
+        </div>
+      </div>
+
+      <div class="setting-row">
+        <div>
+          <div class="label">Camera</div>
+          <div class="hint">Thiết bị thu hình</div>
+        </div>
+        <select class="select" data-camera-select aria-label="Chọn camera"><option value="">Đang tìm camera…</option></select>
+      </div>
+
+      <div class="device-list">
+        <div class="device-row"><span class="k">Camera</span><span class="v" data-camera-state>Chưa bật</span><span class="dot" data-camera-dot></span></div>
+        <div class="device-row"><span class="k">Robot FR5</span><span class="v" id="devRobotText">Đang tải…</span><span class="dot" id="devRobotDot"></span></div>
+        <div class="device-row"><span class="k">Middleware</span><span class="v" id="devMwText">Đang tải…</span><span class="dot" id="devMwDot"></span></div>
+        <div class="device-row"><span class="k">Engine</span><span class="v" id="devEngineText">Stockfish · 2 s · Lv.20</span><span class="dot" id="devEngineDot"></span></div>
+      </div>
+
+      <div class="row-inline">
+        <button class="btn btn-secondary small" data-camera-on type="button">BẬT CAMERA</button>
+        <button class="btn btn-secondary small" id="btnCheck" type="button">KIỂM TRA KẾT NỐI</button>
+      </div>
+
+      <!-- Recordings Manager -->
+      <section class="rec-card" id="recordingsSection">
+        <div class="rec-head">
+          <div>
+            <div class="eyebrow">GHI HÌNH VÁN ĐẤU</div>
+            <div class="rec-status-line">
+              <span class="dot" id="recStatusDot"></span>
+              <span id="recStatusText">Đang kiểm tra…</span>
+            </div>
+          </div>
+          <button class="icon-btn small-icon" id="btnRecRefresh" type="button" title="Làm mới trạng thái ghi hình" aria-label="Làm mới trạng thái ghi hình">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+          </button>
+        </div>
+        <div class="rec-path" id="recPathText" hidden></div>
+        <div class="row-inline">
+          <button class="btn btn-primary small" id="btnRecStart" type="button">BẮT ĐẦU GHI</button>
+          <button class="btn btn-danger-outline small" id="btnRecStop" type="button" disabled>DỪNG GHI</button>
+        </div>
+      </section>
+
+      <p class="muted">Bảng điều khiển kỹ thuật viên: <code>Ctrl+Shift+O</code></p>
+    </div>
+
+    <div class="drawer-pane" data-drawer-pane="howto" role="tabpanel">
+      <div class="steps">
+        <div class="step"><span class="num">1</span><div><div class="step-title">Đặt bàn cờ trong khung camera</div><div class="step-body">Đủ 4 góc · ánh sáng đều · không tay/vật cản</div></div></div>
+        <div class="step"><span class="num">2</span><div><div class="step-title">Đi quân Trắng khi tới lượt</div><div class="step-body">Đi trực tiếp trên bàn thật hoặc chạm quân Trắng trên màn hình để FR5 đi hộ</div></div></div>
+        <div class="step"><span class="num">3</span><div><div class="step-title">An toàn khi tay máy di chuyển</div><div class="step-body">Tuyệt đối không chạm bàn cờ khi báo màu cam. Nhấn DỪNG KHẨN nếu cần</div></div></div>
+      </div>
+      <p class="muted">Bạn cầm Trắng · FR5 cầm Đen · Nhập thành cần thực hiện bằng tay trên bàn cờ</p>
+    </div>
+  </div>
+
+  <div class="drawer-foot">Áp dụng ngay · ván đang chơi không bị ảnh hưởng</div>
+</aside>
+
+<!-- Overlays -->
+<div class="overlay" id="overlayPause" role="dialog" aria-modal="true" aria-labelledby="pauseTitle" hidden>
+  <div class="dialog">
+    <h2 id="pauseTitle">TẠM DỪNG</h2>
+    <p class="warning" id="pauseNote" hidden>Đã dừng khẩn cấp tay máy FR5.</p>
+    <div class="actions">
+      <button class="btn btn-primary" data-action="resume" type="button">TIẾP TỤC VÁN ĐẤU</button>
+      <button class="btn btn-secondary" data-action="resync" type="button">ĐỒNG BỘ LẠI BÀN CỜ</button>
+      <button class="btn btn-secondary" data-action="home" type="button">VỀ MÀN HÌNH CHÍNH</button>
+      <div class="dialog-divider" aria-hidden="true"></div>
+      <button class="btn btn-danger-outline" data-action="resign" type="button">ĐẦU HÀNG</button>
+      <button class="btn btn-danger-outline" data-action="quit" type="button">THOÁT ỨNG DỤNG</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="overlayGameOver" role="dialog" aria-modal="true" aria-labelledby="resultTitle" hidden>
+  <div class="dialog dialog-result">
+    <h1 id="resultTitle">BẠN THẮNG</h1>
+    <p id="resultReason">Chiếu hết · 34 nước</p>
+    <p class="muted" id="resultPlayers">Bạn (Trắng) vs FR5 (Đen)</p>
+    <div class="actions row">
+      <button class="btn btn-primary" data-action="rematch" type="button">CHƠI LẠI</button>
+      <button class="btn btn-secondary" data-action="home" type="button">MÀN HÌNH CHÍNH</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="overlayError" role="dialog" aria-modal="true" aria-labelledby="errTitle" hidden>
+  <div class="dialog">
+    <div class="err-head">
+      <span class="warn" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="22" height="22"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+      </span>
+      <h2 id="errTitle">KHÔNG KẾT NỐI ĐƯỢC ROBOT</h2>
+    </div>
+    <ul id="errHints"></ul>
+    <p class="debug" id="errDebug"></p>
+    <div class="actions row">
+      <button class="btn btn-primary" data-action="retry" type="button">THỬ LẠI</button>
+      <button class="btn btn-secondary" data-action="home" type="button">MÀN HÌNH CHÍNH</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="overlayConfirm" role="dialog" aria-modal="true" aria-labelledby="confirmTitle" hidden>
+  <div class="dialog">
+    <h2 id="confirmTitle">Đầu hàng ván này?</h2>
+    <p class="muted" id="confirmBody">Ván sẽ kết thúc và tính là bạn thua.</p>
+    <div class="actions">
+      <button class="btn btn-danger" id="confirmYes" type="button">ĐẦU HÀNG</button>
+      <button class="btn btn-secondary" id="confirmNo" type="button">Ở LẠI</button>
+    </div>
+  </div>
+</div>
+
+<!-- White Pawn Promotion Picker Modal -->
+<div class="overlay" id="overlayPromo" role="dialog" aria-modal="true" aria-labelledby="promoTitle" hidden>
+  <div class="dialog dialog-promo">
+    <div class="eyebrow">PHONG CẤP TỐT TRẮNG</div>
+    <h2 id="promoTitle">Chọn quân muốn phong cấp</h2>
+    <div class="promo-grid" id="promoChoices">
+      <button class="promo-btn" type="button" data-promo="q">
+        <img src="assets/pieces/white-queen.png" alt="Hậu trắng">
+        <span>Hậu</span>
+      </button>
+      <button class="promo-btn" type="button" data-promo="r">
+        <img src="assets/pieces/white-rook.png" alt="Xe trắng">
+        <span>Xe</span>
+      </button>
+      <button class="promo-btn" type="button" data-promo="b">
+        <img src="assets/pieces/white-bishop.png" alt="Tượng trắng">
+        <span>Tượng</span>
+      </button>
+      <button class="promo-btn" type="button" data-promo="n">
+        <img src="assets/pieces/white-knight.png" alt="Mã trắng">
+        <span>Mã</span>
+      </button>
+    </div>
+    <button class="btn btn-secondary" id="btnPromoCancel" type="button">HỦY</button>
+  </div>
+</div>
+
+<!-- Operator Console (Ctrl+Shift+O) -->
+<div class="overlay" id="overlayOperator" role="dialog" aria-modal="true" aria-labelledby="opTitle" hidden>
+  <div class="operator">
+    <div class="op-head">
+      <h2 id="opTitle">BẢNG ĐIỀU KHIỂN KỸ THUẬT</h2>
+      <button class="icon-btn" id="btnCloseOperator" aria-label="Đóng bảng kỹ thuật" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+      </button>
+    </div>
+    <div class="op-grid">
+      <section class="op-block">
+        <h3>CAMERA</h3>
+        <div class="op-row"><span>Backend / Index</span><span class="v" id="opCamIdx">—</span></div>
+        <div class="op-row"><span>Native / AI</span><span class="v" id="opCamRes">—</span></div>
+        <div class="op-row"><span>FPS</span><span class="v" id="opCamFps">—</span></div>
+        <button class="btn btn-secondary small" id="btnCheckConn" type="button">KIỂM TRA KẾT NỐI</button>
+      </section>
+      <section class="op-block">
+        <h3>ROBOT FR5</h3>
+        <div class="op-row"><span>Middleware</span><span class="v" id="opRobotMw">—</span></div>
+        <div class="op-row"><span>Robot IP</span><span class="v" id="opRobotIp">—</span></div>
+        <div class="op-row"><span>Tốc độ</span><span class="v" id="opRobotSpeed">—</span></div>
+        <div class="op-row"><span>Trạng thái</span><span class="v" id="opRobotState">—</span></div>
+      </section>
+      <section class="op-block">
+        <h3>ENGINE</h3>
+        <div class="op-row"><span>Độ khó</span><span class="v">Hard (Lv.20)</span></div>
+        <div class="op-row"><span>Think time</span><span class="v" id="opEngTime">—</span></div>
+        <div class="op-row"><span>Dry-run (server)</span><span class="v" id="opEngDryRun">—</span></div>
+        <button class="btn btn-secondary small" id="btnRecalib" type="button">CHẠY LẠI HIỆU CHUẨN</button>
+      </section>
+      <section class="op-block">
+        <h3>HIỆU CHUẨN</h3>
+        <div class="op-row"><span>Kích thước ô</span><span class="v">40 mm</span></div>
+        <div class="op-row"><span>Stream width</span><span class="v" id="opStreamW">—</span></div>
+        <div class="op-row"><span>FourCC</span><span class="v" id="opFourcc">—</span></div>
+      </section>
+      <section class="op-block">
+        <h3>CHẨN ĐOÁN</h3>
+        <div class="setting-row compact">
+          <div><div class="label">Dry-run</div><div class="hint">không gửi lệnh tới FR5</div></div>
+          <button class="switch" role="switch" aria-checked="false" data-toggle="dryRun" type="button"><span class="knob"></span></button>
+        </div>
+        <div class="op-row"><span>Trạng thái</span><span class="v" id="opState">SẴN SÀNG</span></div>
+      </section>
+      <section class="op-block">
+        <h3>NHẬT KÝ</h3>
+        <div class="op-row"><span>Mức log</span><span class="v">INFO</span></div>
+        <button class="btn btn-secondary small" id="btnLogs" type="button">XEM HƯỚNG DẪN LOG</button>
+      </section>
+    </div>
+  </div>
+</div>
+
+<!-- Scan / Edit Board Modal -->
+<div class="overlay" id="overlayScan" role="dialog" aria-modal="true" aria-labelledby="scanTitle" hidden>
+  <div class="scan-dialog">
+    <div class="scan-head">
+      <div>
+        <div class="eyebrow">QUÉT &amp; HIỆU CHỈNH THẾ CỜ</div>
+        <h2 id="scanTitle">Xác nhận bàn cờ hiện tại</h2>
+      </div>
+      <button class="icon-btn" id="btnCloseScan" aria-label="Đóng cửa sổ quét" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+      </button>
+    </div>
+
+    <div class="scan-body">
+      <div class="scan-board-wrap">
+        <div class="board-shell scan-shell">
+          <div class="coord-rail coord-ranks" aria-hidden="true">
+            <span>8</span><span>7</span><span>6</span><span>5</span><span>4</span><span>3</span><span>2</span><span>1</span>
+          </div>
+          <div class="scan-board" id="scanBoard" role="grid" aria-label="Thế cờ đã quét"></div>
+          <span class="coord-corner" aria-hidden="true"></span>
+          <div class="coord-rail coord-files" aria-hidden="true">
+            <span>a</span><span>b</span><span>c</span><span>d</span><span>e</span><span>f</span><span>g</span><span>h</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="scan-side">
+        <!-- Live Camera Reference Thumbnail -->
+        <div class="scan-cam-ref">
+          <div class="scan-cam-head">
+            <span class="eyebrow">ẢNH THAM CHIẾU TỪ CAMERA</span>
+            <button class="chip-btn mini-chip" id="btnScanCamRefresh" type="button" title="Chụp lại ảnh tham chiếu">Chụp lại</button>
+          </div>
+          <div class="scan-cam-frame">
+            <img id="scanCamImg" alt="Ảnh tham chiếu bàn cờ từ camera" hidden>
+            <div class="scan-cam-empty" id="scanCamEmpty">Chưa có ảnh camera tham chiếu</div>
+          </div>
+        </div>
+
+        <div class="scan-status" id="scanStatus" aria-live="polite">Đang quét bàn cờ…</div>
+
+        <div class="scan-section">
+          <div class="eyebrow">LƯỢT ĐI TIẾP THEO</div>
+          <div class="segmented scan-turn" id="scanTurn">
+            <button type="button" data-scan-turn="human" class="active">Trắng (Bạn)</button>
+            <button type="button" data-scan-turn="robot">Đen (FR5)</button>
+          </div>
+        </div>
+
+        <div class="scan-section">
+          <div class="eyebrow">CHỈNH NHANH Ô CỜ (CHỌN QUÂN RỒI CHẠM Ô)</div>
+          <div class="scan-palette" id="scanPalette"></div>
+          <div class="scan-tools-bar">
+            <button class="chip-btn scan-erase-btn" id="btnScanErase" type="button" data-scan-tool="erase">
+              <span aria-hidden="true">✕</span>
+              <span>Xóa ô</span>
+            </button>
+            <button class="chip-btn" id="btnScanPresetStart" type="button">Thế chuẩn</button>
+            <button class="chip-btn" id="btnScanPresetClear" type="button">Xóa bàn</button>
+          </div>
+        </div>
+
+        <div class="scan-actions">
+          <button class="btn btn-secondary" id="btnScanAgain" type="button">QUÉT LẠI</button>
+          <button class="btn btn-primary" id="btnScanConfirm" type="button">XÁC NHẬN &amp; ĐÁNH TIẾP</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="app.js"></script>
+</body>
+</html>
